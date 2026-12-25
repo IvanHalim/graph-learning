@@ -1,0 +1,2 @@
+seeds = [7, 19, 41]
+quick = False

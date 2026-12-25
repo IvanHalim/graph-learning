@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge explorer · Graph Learning Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f3a;--muted:#516771;--paper:#f3f6f6;--line:#d9e2e5;--green:#046b62;--pale:#e3f4ee}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main,header>div{max-width:1160px;width:94%;margin:auto}
+header{background:#12313b;color:white}
+header>div,.brand,.row,.end,.controls,.group,.options,.key{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header>div{min-height:64px;justify-content:space-between;padding:10px 0}
+.brand{font-size:17px;font-weight:720;letter-spacing:-.45px}
+.badge,.kicker{font:650 11px/1.4 ui-monospace,monospace;letter-spacing:1.35px;text-transform:uppercase}
+.badge{color:#b2dcd6}
+.kicker{color:var(--green)}
+main{padding:28px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,3.1vw,39px);line-height:1.12;letter-spacing:-1.4px;margin:5px 0 9px}
+h2{font-size:19px;letter-spacing:-.48px}
+p{color:var(--muted)}
+button,select{appearance:auto;color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:9px 12px;border:1px solid #cbd8dc;border-radius:8px;background:white;min-height:40px;max-width:100%;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--green);background:var(--pale);color:var(--green)}
+button:disabled{opacity:.46;cursor:default}
+.primary{background:var(--green);border-color:var(--green);color:white}
+:focus-visible{outline:3px solid #ae5e21;outline-offset:3px}
+.controls{justify-content:space-between;margin:22px 0 15px}
+label{font-size:13px;font-weight:650;color:var(--muted)}
+label select{margin-left:5px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 9px #18374505;min-width:0;overflow:hidden}
+.head,.bottom{padding:16px 19px}
+.row{justify-content:space-between}
+.head{border-bottom:1px solid var(--line)}
+small,.small,.hint{color:var(--muted);font-size:13px}
+.end{justify-content:flex-end}
+.segment{display:inline-flex;background:#eef2f3;border-radius:9px;padding:3px}
+.segment button{border:0;background:transparent;color:var(--muted);font-size:13px;min-height:32px;padding:5px 10px}
+.segment button[aria-pressed=true]{box-shadow:0 1px 4px #1b405623;background:white;color:var(--green)}
+.field{background-color:#fcfdfd;background-image:radial-gradient(#dfe8ea .8px,transparent .8px);background-size:16px 16px;position:relative}
+#map{width:100%;display:block;max-height:461px}
+#map g{cursor:pointer}
+#map g:hover circle.dot,#map g:focus-visible circle.dot{stroke:#143541;stroke-width:3}
+#map text{font:600 10.7px ui-monospace,monospace;fill:white;pointer-events:none}
+#map .number{font-size:10px}
+#map .add{stroke:#1a6bcb;stroke-width:3}
+#map .drop{stroke:#bc3f48;stroke-dasharray:6 5;stroke-width:2.7}
+#legend{display:flex;gap:15px;padding:9px 18px;flex-wrap:wrap;background:#ffffffdb}
+.key{gap:6px;font-size:12.5px;color:var(--muted)}
+.bullet{width:10px;height:10px;border-radius:50%;display:inline-block}
+.bottom{border-top:1px solid var(--line);font-size:13px}
+#status{flex:1 1 180px}
+#inputs{padding-top:10px}
+#sources{display:flex;gap:7px;overflow:auto;padding:3px 0}
+#sources span{border:1px solid var(--line);background:#f5f8f8;border-radius:6px;padding:4px 8px;min-width:max-content;font-variant-numeric:tabular-nums}
+aside{padding:21px;display:flex;flex-direction:column;gap:19px}
+aside h2{font-size:22px}
+.tag{background:var(--pale);border-radius:20px;color:#055e57;font-size:12px;font-weight:700;padding:4px 10px}
+.rule{border-top:1px solid var(--line);padding-top:17px}
+#bars{display:grid;gap:12px;margin-top:10px}
+.barname{font-size:13px;font-weight:600}
+.bar{height:10px;background:#edf2f3;border-radius:6px;position:relative;margin-top:6px}
+.fill{height:100%;border-radius:6px}
+.tick{position:absolute;width:2px;background:#253d46;height:16px;top:-3px;box-shadow:0 0 0 1px #fff}
+.hint{margin-top:10px}
+.legendline{display:inline-block;width:2px;height:12px;background:var(--ink);vertical-align:-1px;margin:0 5px}
+#score{font-size:25px;line-height:1.25;letter-spacing:-1px}
+#bars b,#score,#degree{font-variant-numeric:tabular-nums}
+#pair{display:flex;gap:9px;align-items:center;margin-top:9px}
+#pair button{flex:1}
+#node,#other{padding:7px 8px}
+#example{width:100%;margin-top:10px}
+#note{background:#eff7f5;padding:13px;border-radius:10px;margin-top:auto;color:#23514d;font-size:13px}
+details{margin-top:17px;padding:16px 20px;border:1px solid var(--line);border-radius:13px;background:white}
+summary{font-weight:650;cursor:pointer}
+details p{margin-top:10px;font-size:14px;max-width:90ch}
+@media(max-width:925px){.grid{grid-template-columns:minmax(0,1fr) 305px}.options{gap:6px}aside{padding:16px}.head{padding:13px}}
+@media(max-width:780px){.grid{grid-template-columns:1fr}header>div{min-height:55px}.badge{font-size:10px}.head,.bottom{padding:12px 14px}main{padding-top:20px}.controls{margin:17px 0 11px}.group{gap:7px}label select{margin-left:2px}#legend{padding:10px 14px;gap:9px}.end{justify-content:flex-start}}
+@media(max-width:520px){main,header>div{width:94%}.badge{display:none}button,select{font-size:13px;padding:8px}p{font-size:14px}.head h2{font-size:17px}.controls label{font-size:12px}.group,.options{gap:6px}.controls .group label{display:grid;gap:4px}.small{font-size:12px}.panel{border-radius:12px}.field{background-size:12px 12px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">
+<svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16 16 5 27 23 6 16 14 27 16 5" stroke="#8fdbcf" fill="none" stroke-width="1.65"/><g fill="#a0ecdc"><circle cx="6" cy="16" r="4"/><circle cx="16" cy="5" r="4"/><circle cx="27" cy="23" r="4"/></g><circle cx="14" cy="27" r="3.5" fill="#ffbe72"/></svg>
+Graph Learning Lab</div><span class="badge">Two-layer GCN &nbsp; / &nbsp; Offline</span></div></header>
+<main>
+<div class="kicker">Edge explorer</div>
+<h1>Can one edge change a prediction?</h1>
+<p>Pick a node, add or remove a connection, and watch a trained graph neural network update.</p>
+<div class="controls">
+<div class="group">
+<label>Network <select id="dataset"><option value="club">Karate club</option><option value="campus-6">Campus · 6 of 8</option><option value="campus-4">Campus · 4 of 8</option><option value="campus-2">Campus · 2 of 8</option><option value="campus-0">Campus · 0 of 8</option><option value="campus-8">Campus · 8 of 8</option></select></label>
+<label>Seed <select id="seed"><option>7</option><option>19</option><option>41</option></select></label>
+</div>
+<div class="options"><button id="undo">Undo</button><button id="reset">Reset edges</button>
+<div class="segment"><button id="focusMode" aria-pressed="true">Select node</button><button id="linkMode" aria-pressed="false">Edit edges</button></div></div>
+</div>
+<div class="grid">
+<section class="panel">
+<div class="row head"><div><h2 id="title"></h2><div class="small" id="counts"></div></div>
+<div class="segment"><button id="prediction" aria-pressed="true">Prediction</button><button id="actual" aria-pressed="false">True label</button></div></div>
+<div class="field"><svg id="map" viewBox="0 0 680 430" role="group" aria-label="Interactive node diagram"></svg><div id="legend"></div></div>
+<div class="row bottom"><p id="status" aria-live="polite"></p><span class="tag" id="editcount"></span></div>
+<div id="inputs" class="bottom"></div>
+</section>
+<aside class="panel">
+<div><div class="row"><label>Node <select id="node"></select></label><span class="tag" id="part"></span></div>
+<h2 id="pred" aria-live="polite"></h2><div class="small" id="degree"></div></div>
+<div class="rule"><strong>Class probabilities</strong><div id="bars"></div><p class="hint"><span class="legendline"></span> Before edits</p></div>
+<div class="rule"><div class="row"><strong>Test accuracy</strong><b id="score"></b></div><p id="scoreSub" class="small"></p></div>
+<div class="rule"><strong id="edgeHeading"></strong><div id="pair"><select id="other" aria-label="Other endpoint"></select><button id="toggle" class="primary">Toggle</button></div>
+<button id="example"></button><p class="hint">The example resets your edits and shows a particularly sensitive connection.</p></div>
+<div id="note"></div>
+</aside>
+</div>
+<details><summary>How to read the experiment</summary>
+<p>Switch between selecting a node and editing its edges with the buttons above the graph. In edit mode, tap another node to toggle the connection. You can also use the two numbered selectors. Blue lines show added edges and dashed red lines show removed edges. The layout stays fixed.</p>
+<p>Each layer gathers features from neighbors and the node itself, weighted by 1 / √(dᵢ dⱼ), with degrees counted after adding self-loops. A learned linear map follows each aggregation. The incoming weights under the diagram are these coefficients. They need not sum to one. The first layer uses ReLU and the last produces class scores. Bars show softmax probabilities. Highly confident predictions can be wrong.</p>
+<p>The two layers run again in this browser with the original weights after each edit. A change to one degree can affect normalization on other edges. Test accuracy uses only held-out labels. Reset before making comparisons with the benchmark.</p>
+<p>Karate club uses the unweighted NetworkX version of Zachary’s network and identity features. The synthetic campus networks use noisy attributes. The number out of eight counts neighbors that started in the same group. The example maximizes the change in a test node’s own probability vector over single incident edits. It illustrates sensitivity and does not measure typical behavior or real-world causes.</p>
+</details>
+</main>
+<script id="payload" type="application/json">__GRAPH_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const cases = JSON.parse($("payload").textContent);
+const colors = ["#00796e","#ad5712","#465dc1"];
+const names = ["Training","Validation","Test"];
+const sum = x => x.reduce((a,b)=>a+b,0);
+const argmax = x => x.indexOf(Math.max(...x));
+const pct = x => (100*x).toFixed(1)+"%";
+let data,labels,original,edges,base,active,now,other,editing=false,truth=false;
+let changes = [];
+
+function infer(adj) {
+  const neighbors = adj.map((row,i)=>row.flatMap((x,j)=>x||i===j?[j]:[]));
+  const norm = neighbors.map(n=>1/Math.sqrt(n.length));
+  let h=data.x;
+  for(const layer of ["first","last"]){
+    const weights=data.weights[layer+".weight"],bias=data.weights[layer+".bias"];
+    h=neighbors.map((nb,i)=>{
+      const message = Array(h[0].length).fill(0);
+      for(const j of nb){
+        const c=norm[i]*norm[j];
+        for(let d=0;d<message.length;d++)message[d]+=c*h[j][d];
+      }
+      const out=weights.map((row,k)=>row.reduce((acc,w,d)=>acc+w*message[d],bias[k]));
+      if(layer==="first")return out.map(v=>Math.max(0,v));
+      const exps=out.map(v=>Math.exp(v-Math.max(...out)));
+      const total=sum(exps);
+      return exps.map(v=>v/total);
+    });
+  }
+  return h;
+}
+function load(){
+  const name=$("dataset").value;
+  data=cases[name+"_"+$("seed").value];
+  labels=name==="club"?["Mr. Hi","Officer"]:["Group A","Group B","Group C"];
+  $("title").textContent=name==="club"?"Karate club":"Campus · "+name.split("-")[1]+" same-group contacts";
+  original=data.y.map(()=>Array(data.y.length).fill(0));
+  for(const [u,v] of data.edges)original[u][v]=original[v][u]=1;
+  base=infer(original);
+  const options=data.y.map((_,i)=>'<option value="'+i+'">#'+i+'</option>').join("");
+  $("node").innerHTML=options;
+  $("other").innerHTML=options;
+  [active,other]=data.example;
+  changes=[];editing=false;
+  render();
+}
+function updateMap(){
+  let svg="",count=0,edits=0;
+  const focus=data.xy[active];
+  svg+='<circle cx="'+focus[0]+'" cy="'+focus[1]+'" r="41" fill="#00796e" opacity=".065"/>';
+  const lines=[[],[],[]];
+  for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){
+    if(!(edges[i][j]||original[i][j]))continue;
+    count+=edges[i][j];
+    const changed=edges[i][j]!==original[i][j], on=i===active||j===active;
+    edits+=Number(changed);
+    const [x,y]=data.xy[i],[a,b]=data.xy[j];
+    const css=changed?(edges[i][j]?"add":"drop"):"";
+    lines[changed?2:on?1:0].push('<line class="'+css+'" x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+(on?"#567782":"#c4d2d9")+'" stroke-width="'+(on?2.2:1.15)+'"/>');
+  }
+  svg+=lines.flat().join("");
+  const small=data.y.length>40;
+  data.xy.forEach(([x,y],i)=>{
+    const label=labels[truth?data.y[i]:argmax(now[i])];
+    const r=small?12.8:15.7;
+    svg+='<g transform="translate('+x+' '+y+')" data-idx="'+i+'" role="button" aria-label="Node '+i+', '+label+'"><title>Node '+i+' · '+label+' · '+names[data.split[i]]+'</title>';
+    if(i===active)svg+='<circle r="'+(r+4)+'" fill="#fff" stroke="#132e39" stroke-width="3"/>';
+    svg+='<circle class="dot" fill="'+colors[labels.indexOf(label)]+'" r="'+r+'" stroke="#fff" stroke-width="1.7"/>';
+    svg+='<text class="'+(small?"number":"")+'" text-anchor="middle" dy=".35em">'+i+'</text></g>';
+  });
+  $("map").innerHTML=svg;
+  $("counts").textContent=edges.length+" nodes · "+count+" edges · "+(truth?"True labels":"GCN predictions");
+  $("editcount").textContent=edits+" edge"+(edits===1?"":"s")+" changed";
+  $("legend").innerHTML=labels.map((s,i)=>'<span class="key"><i class="bullet" style="background:'+colors[i]+'"></i>'+s+'</span>').join("")+
+    '<span class="key"><i class="bullet" style="border:2px solid #183440"></i>Selected</span>';
+}
+function render(){
+  edges=original.map(row=>row.slice());
+  for(const [i,j] of changes)edges[i][j]=edges[j][i]=1-edges[i][j];
+  now=infer(edges);
+  $("node").value=active;
+  if(other===active)other=(active+1)%edges.length;
+  for(const option of $("other").options)option.disabled=Number(option.value)===active;
+  $("other").value=other;
+  $("toggle").textContent=edges[active][other]?"Remove edge":"Add edge";
+  $("edgeHeading").textContent="Connect node #"+active+" with";
+  $("part").textContent=names[data.split[active]]+" node";
+  $("undo").disabled=$("reset").disabled=!changes.length;
+  $("focusMode").setAttribute("aria-pressed",String(!editing));
+  $("linkMode").setAttribute("aria-pressed",String(editing));
+  $("prediction").setAttribute("aria-pressed",String(!truth));
+  $("actual").setAttribute("aria-pressed",String(truth));
+  $("example").textContent="Try example  ·  #"+data.example[0]+" ↔ #"+data.example[1];
+  const probs=now[active],before=base[active],pred=argmax(probs);
+  $("pred").textContent="Prediction · "+labels[pred];
+  $("degree").textContent="True label · "+labels[data.y[active]]+"   /   Degree "+sum(edges[active]);
+  $("bars").innerHTML=labels.map((s,i)=>'<div><div class="row barname"><span>'+s+'</span><b>'+pct(probs[i])+'</b></div>'+
+    '<div class="bar"><div class="fill" style="width:'+pct(probs[i])+';background:'+colors[i]+'"></div><i class="tick" style="left:calc('+pct(before[i])+' - 1px)" title="Before edits '+pct(before[i])+'"></i></div></div>').join("");
+  const tests=data.y.flatMap((_,i)=>data.split[i]===2?[i]:[]);
+  const hits=p=>tests.filter(i=>argmax(p[i])===data.y[i]).length;
+  $("score").textContent=pct(hits(now)/tests.length);
+  $("scoreSub").textContent=hits(now)+" / "+tests.length+" correct · "+pct(hits(base)/tests.length)+" before edits";
+  const n=now.filter((p,i)=>argmax(p)!==argmax(base[i])).length;
+  $("note").textContent=changes.length?
+    "For node #"+active+", the probability of "+labels[pred]+" moved from "+pct(before[pred])+" to "+pct(probs[pred])+". Across the graph, "+n+" predicted label"+(n===1?" has":"s have")+" changed.":
+    "Start with the example to see what one connection can do. Only the edges change. The trained weights stay fixed.";
+  $("status").textContent=editing?"Editing #"+active+". Tap another node to add or remove its edge.":"Tap a node to inspect it. Switch to Edit edges to change links.";
+  const deg=edges.map(row=>1+sum(row));
+  const senders=[active,...edges[active].flatMap((x,j)=>x?[j]:[])];
+  $("inputs").innerHTML="<strong>Incoming weights for #"+active+"</strong>"+
+    '<div id="sources">'+senders.map(j=>"<span>"+(j===active?"Self":"#"+j)+" &nbsp;"+(1/Math.sqrt(deg[j]*deg[active])).toFixed(3)+"</span>").join("")+"</div>";
+  updateMap();
+}
+function flip(v){
+  if(v===active)return;
+  other=v;
+  changes.push([active,v]);
+  render();
+}
+$("map").addEventListener("click",event=>{
+  const target=event.target.closest("g[data-idx]");
+  if(!target)return;
+  const i=Number(target.dataset.idx);
+  if(editing)flip(i);
+  else {active=i;render();}
+});
+$("node").onchange=()=>{active=Number($("node").value);render();};
+$("other").onchange=()=>{other=Number($("other").value);render();};
+$("dataset").onchange=$("seed").onchange=load;
+$("focusMode").onclick=()=>{editing=false;render();};
+$("linkMode").onclick=()=>{editing=true;render();};
+$("prediction").onclick=()=>{truth=false;render();};
+$("actual").onclick=()=>{truth=true;render();};
+$("example").onclick=()=>{changes=[];[active,other]=data.example;flip(other);};
+$("toggle").onclick=()=>flip(other);
+$("undo").onclick=()=>{changes.pop();render();};
+$("reset").onclick=()=>{changes=[];render();};
+load();
+</script>
+</body>
+</html>
