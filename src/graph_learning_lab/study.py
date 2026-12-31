@@ -41,19 +41,29 @@ def node_scores(seed, quick, folder, writer):
             yield "nodes", name, method, {"accuracy": accuracy(p, g)}
 
 
-def link_scores(seed, quick):
-    g = campus(seed, 6)
-    split = links.split_links(g.a, seed)
+def link_settings(quick):
+    """Shared overrides to the walk, skip-gram and autoencoder defaults."""
+    return dict(walk_q=2, node2vec_epochs=2 if quick else 8, gae_epochs=10 if quick else 100)
+
+
+def link_matrices(split, seed, quick=False):
+    """Fit the benchmark scorers once, before selecting any test candidates."""
+    settings = link_settings(quick)
     a = split.observed
-    paths = walks.walks(a, seed=seed, q=2)
-    z, _ = walks.skipgram(paths, len(a), seed=seed, epochs=2 if quick else 8)
-    scores, _ = links.autoencode(split, seed=seed, epochs=10 if quick else 100)
-    test = split.parts[TEST]
-    for name, matrix in {
+    paths = walks.walks(a, seed=seed, q=settings["walk_q"])
+    z, _ = walks.skipgram(paths, len(a), seed=seed, epochs=settings["node2vec_epochs"])
+    scores, _ = links.autoencode(split, seed=seed, epochs=settings["gae_epochs"])
+    return {
         **links.local_scores(a),
         "node2vec": walks.cosine(z),
         "gae": scores,
-    }.items():
+    }
+
+
+def link_scores(seed, quick):
+    split = links.split_links(campus(seed, 6).a, seed)
+    test = split.parts[TEST]
+    for name, matrix in link_matrices(split, seed, quick).items():
         yield "links", "campus-6", name, links.ranking(test.labels, test.select(matrix))
 
 

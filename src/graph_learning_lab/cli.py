@@ -39,6 +39,15 @@ def main(argv=None):
     )
     study.add_argument("--out", type=Path, help="New directory, default runs/<timestamp>")
     study.add_argument("--quick", action="store_true", help="Reduced budgets for a smoke test")
+    audit = commands.add_parser("audit-links", help="Compare frozen scores on matched nonedges")
+    audit.add_argument(
+        "--seeds", nargs="+", type=int, help="Default 101 through 120, or 101 102 for quick"
+    )
+    audit.add_argument(
+        "--repeats", type=int, help="Candidate draws per graph, default 20 or 2 for quick"
+    )
+    audit.add_argument("--out", type=Path, help="New directory, default runs/audit-<timestamp>")
+    audit.add_argument("--quick", action="store_true", help="Use shorter training budgets")
     inspect = commands.add_parser(
         "inspect", help="Rank nodes and candidate links in a source,target CSV"
     )
@@ -52,6 +61,12 @@ def main(argv=None):
             seeds = args.seeds or ([7] if args.quick else [7, 19, 41])
             rows = run(path, seeds, args.quick)
             print(f"Wrote {len(rows)} metrics to {path}")
+        elif args.command == "audit-links":
+            from .audit import run as audit_links
+
+            path = args.out or Path("runs") / datetime.now().strftime("audit-%Y%m%d-%H%M%S-%f")
+            audit_links(path, args.seeds, args.repeats, args.quick)
+            print(f"Wrote link audit to {path / 'report.md'}")
         else:
             if args.top < 1:
                 parser.error("--top must be positive")
