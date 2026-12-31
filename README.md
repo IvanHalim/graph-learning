@@ -4,6 +4,25 @@
 
 [Open the edge explorer](docs/explorer.html) · [Start notebook 01](notebooks/01_network_structure.ipynb) · [Run the benchmark](docs/reproduce.md) · [Inspect the results](docs/reference/summary.csv)
 
+## New in v0.2 · What does 0.87 ROC AUC buy you?
+
+On Campus-8, a graph autoencoder (GAE) scores **0.866** against nonedges matched on observed degrees. Nearly three quarters of those alternatives cross components. When each alternative also has to come from the same component as a hidden link, the **same frozen model scores 0.496**.
+
+Start with [two rules you can calculate by hand](notebooks/13_link_prediction_shortcuts.ipynb). Then [change the alternatives](notebooks/14_matched_link_evaluation.ipynb) for the very same positives. The optional [link audit](docs/reproduce.md#link-audit) runs independently of the four original benchmarks.
+
+| Graph and candidate set | Degree shortfall | Same component | Common neighbors | node2vec | GAE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Campus-6 · original test | 0.719 | 0.500 | 0.487 | 0.526 | 0.521 |
+| Campus-8 · original test | 0.699 | 0.873 | 0.737 | 0.863 | 0.836 |
+| Campus-8 · uniform on retained edges | 0.717 | 0.883 | 0.739 | 0.868 | 0.853 |
+| Campus-8 · degree matched | 0.500 | 0.873 | 0.754 | 0.869 | 0.866 |
+| Campus-8 · degree and component matched | 0.500 | 0.500 | 0.489 | 0.486 | 0.496 |
+| Ring lattice · degree and component matched | 0.500 | 0.500 | 0.942 | 0.980 | 0.908 |
+
+These are mean ROC AUCs for seeds 101–120. We evaluated each original test once and averaged 20 new draws per graph for the matched comparison. Adding component matching reduced Campus-8 GAE AUC on **20 of 20 seeds**. The mean paired change was **−0.370** (95% seed bootstrap interval −0.379 to −0.362). Strict matching retained 839 of 860 Campus-8 test edges per draw. On the lattice, nearby nodes still share contacts, so even a simple count remains informative.
+
+For **screening across all pairs**, start with the original uniform test and measure precision at the actual prevalence. For **ranking plausible links within a component**, use the strict comparison and report coverage. These experiments concern missing links in a snapshot. They cannot establish how a model reasons or predict performance on future links.
+
 ## Try one edge
 
 Extract this project and open `docs/explorer.html` in your browser. It works offline without installing Python.
@@ -45,6 +64,8 @@ Every notebook includes its outputs and can run independently. All examples run 
 | [10 · Mixing and depth](notebooks/10_mixing_and_depth.ipynb) | Control homophily and measure the effect of repeated smoothing. |
 | [11 · Recommendation](notebooks/11_recommendation.ipynb) | Compare popularity, matrix factorization and LightGCN with a held-out article. |
 | [12 · Evaluation](notebooks/12_paired_evaluation.ipynb) | Reload weights, check predictions and measure differences across paired runs. |
+| [13 · Link prediction shortcuts](notebooks/13_link_prediction_shortcuts.ipynb) | Hide two edges, calculate tied AUC by hand and test simple rules against a GAE. |
+| [14 · Matched link evaluation](notebooks/14_matched_link_evaluation.ipynb) | Trace a shortage of nonedges, compare frozen predictions by seed and test a ring lattice. |
 
 If you know PyTorch, start with 05 and 10. For a network analysis or recommendation project, try 01–04 or 11. Notebook 12 uses the included reference files directly.
 
